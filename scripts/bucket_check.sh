@@ -20,7 +20,7 @@ fi
 
 OUTFILE="$TMP/bucket_check.$DATE.out"
 
-"$HOME/ncbi-logging/scripts/bucket_check.py" >"$OUTFILE" 2>>"$HOME/logs/bucket_check.log"
+"$HOME/ncbi-logging/scripts/bucket_check.py" >"$OUTFILE" 2>>"$HOME/logs/bucket_check.$DATE.log"
 
 if [ -s "$OUTFILE" ]; then
         mailx -s "Strides Analytics Bucket Check" vartanianmh@ncbi.nlm.nih.gov < "$OUTFILE"

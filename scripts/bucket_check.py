@@ -48,13 +48,13 @@ def numsum(storage_client, bucket_name, pattern):
 # OP
 # S3
 
-LAG = 2
+LAG = 3
 NUMDAYS = 8
 
 
 def main():
     hist = {}
-    for days_ago in range(LAG, LAG + NUMDAYS):  # 2,3,4,5,6
+    for days_ago in range(LAG, LAG + NUMDAYS):
         previous_day = (date.today() - timedelta(days_ago)).strftime("%Y-%m-%d")
         print(previous_day, file=sys.stderr)
 
@@ -168,7 +168,7 @@ def main():
             k = "/".join(k[0:2])
 
             if k not in hist:
-                hist[k] = [0] * (LAG + NUMDAYS)
+                hist[k] = [0] * (NUMDAYS + LAG)
             hist[k][days_ago] = sum
 
     print(hist, file=sys.stderr)
