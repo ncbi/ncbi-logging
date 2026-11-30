@@ -34,6 +34,8 @@ def numsum(storage_client, bucket_name, pattern):
 
     if num == 0:
         print(f"{bucket_name}/{pattern} {num=} {sum=:,}")
+    else:
+        print(f"{bucket_name}/{pattern} {num=} {sum=:,}", file=sys.stderr)
     return num, sum
 
 
