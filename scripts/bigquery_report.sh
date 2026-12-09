@@ -31,27 +31,7 @@ bq -q query \
     --use_legacy_sql=false \
     --format "$FORMAT" \
     --max_rows 1000 \
-    "WITH day_counts AS ( select day, sum(s3_requests) as s3_requests, sum(gs_requests) as gs_requests, sum(op_requests) as op_requests from ( SELECT datetime_trunc(start_ts, day) as day, case when source='S3' then num_requests else 0 end as s3_requests, case when source='GS' then num_requests else 0 end as gs_requests, case when source='OP' then num_requests else 0 end as op_requests FROM $DATASET.summary_export where (http_operations like '%GET%' or http_operations like '%HEAD%' ) and start_ts > '2019-01-01' ) group by day having s3_requests <  $REQUEST_CUTOFF or gs_requests < $REQUEST_CUTOFF or op_requests < $REQUEST_CUTOFF ), pop AS ( SELECT * FROM UNNEST(GENERATE_DATE_ARRAY('2019-01-01', current_date(), INTERVAL 1 DAY)) AS missing_day) select missing_day, gs_requests, s3_requests, op_requests from day_counts, pop where missing_day=day order by day desc "
-
-#bq -q query \
-#    --format "$FORMAT" \
-#    --use_legacy_sql=false \
-#    "select max(datetime_trunc(start_ts, day)) as gs_max_day from $DATASET.gs_fixed"
-
-#bq -q query \
-#    --format "$FORMAT" \
-#    --use_legacy_sql=false \
-#    "select max(datetime_trunc(start_ts, day)) as op_max_day from $DATASET.op_fixed"
-
-#bq -q query \
-#    --format "$FORMAT" \
-#    --use_legacy_sql=false \
-#    "select max(datetime_trunc(start_ts, day)) as s3_max_day from $DATASET.s3_fixed"
-
-#bq -q query \
-#    --format "$FORMAT" \
-#    --use_legacy_sql=false \
-#    "select source, count(*) as bad_dates from $DATASET.detail_export where start_ts < '2011-01-01' group by source"
+    "WITH day_counts AS ( select day, sum(s3_requests) as s3_requests, sum(gs_requests) as gs_requests, sum(op_requests) as op_requests from ( SELECT datetime_trunc(start_ts, day) as day, case when source='S3' then num_requests else 0 end as s3_requests, case when source='GS' then num_requests else 0 end as gs_requests, case when source='OP' then num_requests else 0 end as op_requests FROM $DATASET.summary_export where (http_operations like '%GET%' or http_operations like '%HEAD%' ) and start_ts > '2026-10-01' ) group by day having s3_requests <  $REQUEST_CUTOFF or gs_requests < $REQUEST_CUTOFF or op_requests < $REQUEST_CUTOFF ), pop AS ( SELECT * FROM UNNEST(GENERATE_DATE_ARRAY('2026-10-01', current_date(), INTERVAL 1 DAY)) AS missing_day) select missing_day, gs_requests, s3_requests, op_requests from day_counts, pop where missing_day=day order by day desc "
 
 bq -q query \
     --format "$FORMAT" \
@@ -112,7 +92,7 @@ bq -q query \
 bq -q query \
     --use_legacy_sql=false \
     --format "$FORMAT" \
-    "SELECT source, domain as unknown_domain, remote_ip, count(distinct accession) as num_accessions FROM ncbi-logmon.$DATASET.summary_export where (domain like '%known%' or domain is null) and start_ts > '2025-01-01' group by source, domain, remote_ip order by num_accessions desc limit 10"
+    "SELECT source, domain as unknown_domain, remote_ip, count(distinct accession) as num_accessions FROM ncbi-logmon.$DATASET.summary_export where (domain like '%known%' or domain is null) and start_ts > '2026-01-01' group by source, domain, remote_ip order by num_accessions desc limit 10"
 
 bq -q query \
     --use_legacy_sql=false \
@@ -141,27 +121,27 @@ bq -q query \
 bq -q query \
     --use_legacy_sql=false \
     --format "$FORMAT" \
-    "SELECT remote_ip as possible_mirror, domain, source, count(distinct accession) as uniq_accs  FROM ncbi-logmon.$DATASET.summary_export where domain not like '%nih.gov%' and start_ts > '2025-01-01' group by remote_ip, source, domain order by uniq_accs desc limit 10"
+    "SELECT remote_ip as possible_mirror, domain, source, count(distinct accession) as uniq_accs  FROM ncbi-logmon.$DATASET.summary_export where domain not like '%nih.gov%' and start_ts > '2026-01-01' group by remote_ip, source, domain order by uniq_accs desc limit 10"
 
 bq -q query \
     --use_legacy_sql=false \
     --format "$FORMAT" \
-    "SELECT source, domain, remote_ip, COUNT(DISTINCT accession) AS numacc FROM ncbi-logmon.$DATASET.summary_export WHERE start_ts > '2025-01-01' and domain not like '%nih.gov%' GROUP BY source, domain, remote_ip ORDER BY numacc DESC LIMIT 100"
+    "SELECT source, domain, remote_ip, COUNT(DISTINCT accession) AS numacc FROM ncbi-logmon.$DATASET.summary_export WHERE start_ts > '2026-01-01' and domain not like '%nih.gov%' GROUP BY source, domain, remote_ip ORDER BY numacc DESC LIMIT 100"
 
 bq -q query \
     --use_legacy_sql=false \
     --format "$FORMAT" \
-    "SELECT source, domain, COUNT(DISTINCT accession) AS numacc FROM ncbi-logmon.$DATASET.summary_export WHERE start_ts > '2025-01-01' and domain not like '%nih.gov%' GROUP BY source, domain ORDER BY numacc DESC LIMIT 100"
+    "SELECT source, domain, COUNT(DISTINCT accession) AS numacc FROM ncbi-logmon.$DATASET.summary_export WHERE start_ts > '2026-01-01' and domain not like '%nih.gov%' GROUP BY source, domain ORDER BY numacc DESC LIMIT 100"
 
 bq -q query \
     --use_legacy_sql=false \
     --format "$FORMAT" \
-    "select source, datetime_trunc(start_ts, day) as day, remote_ip as ip_lots_accessions, domain, count(distinct accession) AS num_accessions_busy FROM ncbi-logmon.$DATASET.summary_export WHERE source!='OP' and start_ts > '2025-01-01' and domain not like '%nih.gov%' GROUP BY day, source, domain, remote_ip having num_accessions_busy > 5000 ORDER BY day, source DESC LIMIT 1000"
+    "select source, datetime_trunc(start_ts, day) as day, remote_ip as ip_lots_accessions, domain, count(distinct accession) AS num_accessions_busy FROM ncbi-logmon.$DATASET.summary_export WHERE source!='OP' and start_ts > '2026-01-01' and domain not like '%nih.gov%' GROUP BY day, source, domain, remote_ip having num_accessions_busy > 5000 ORDER BY day, source DESC LIMIT 1000"
 
 bq -q query \
     --use_legacy_sql=false \
     --format "$FORMAT" \
-    "select source, domain, count(distinct accession) as num_accessions FROM ncbi-logmon.$DATASET.summary_export WHERE start_ts > '2025-01-01' GROUP BY source, domain ORDER BY num_accessions desc limit 10"
+    "select source, domain, count(distinct accession) as num_accessions FROM ncbi-logmon.$DATASET.summary_export WHERE start_ts > '2026-01-01' GROUP BY source, domain ORDER BY num_accessions desc limit 10"
 
 bq -q query \
     --use_legacy_sql=false \
@@ -186,7 +166,7 @@ bq -q query \
 bq -q query \
     --use_legacy_sql=false \
     --format "$FORMAT" \
-    "select datetime_trunc(start_ts, day) as day, count(distinct remote_ip) as uniq_ips, sum(num_requests) as total_requests, sum(bytes_sent) total_bytes_sent from $DATASET.summary_export where domain not like '%nih.gov%' and source='S3' and bucket like '%cov2%' and start_ts > '2022-06-01' group by day order by day desc"
+    "select datetime_trunc(start_ts, day) as day, count(distinct remote_ip) as uniq_ips, sum(num_requests) as total_requests, sum(bytes_sent) total_bytes_sent from $DATASET.summary_export where domain not like '%nih.gov%' and source='S3' and bucket like '%cov2%' and start_ts > '2026-06-01' group by day order by day desc"
 
 bq -q query \
     --use_legacy_sql=false \
@@ -219,7 +199,7 @@ if [ "$STRIDES_SCOPE" == "private" ]; then
         --use_legacy_sql=false \
         --format "$FORMAT" \
         --max_rows 10000 \
-        "select day as day, sum(s3_requests) as s3_requests, sum(gs_requests) as gs_requests, sum(op_requests) as op_requests, internal from ( SELECT datetime_trunc(start_ts, day) as day, case when source='S3' then num_requests else 0 end as s3_requests, case when source='GS' then num_requests else 0 end as gs_requests, case when source='OP' then num_requests else 0 end as op_requests, domain like '%nih.gov%' as internal from strides_analytics.summary_export_ca_masked where (http_operations like '%GET%' or http_operations like '%HEAD%' ) and start_ts > '2021-01-01' ) group by internal, day order by internal, day limit 50"
+        "select day as day, sum(s3_requests) as s3_requests, sum(gs_requests) as gs_requests, sum(op_requests) as op_requests, internal from ( SELECT datetime_trunc(start_ts, day) as day, case when source='S3' then num_requests else 0 end as s3_requests, case when source='GS' then num_requests else 0 end as gs_requests, case when source='OP' then num_requests else 0 end as op_requests, domain like '%nih.gov%' as internal from strides_analytics.summary_export_ca_masked where (http_operations like '%GET%' or http_operations like '%HEAD%' ) and start_ts > '2026-01-01' ) group by internal, day order by internal, day limit 50"
 
 else
     echo
