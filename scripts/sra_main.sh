@@ -3,9 +3,9 @@
 # shellcheck source=strides_env.sh
 . ./strides_env.sh
 
-export GOOGLE_APPLICATION_CREDENTIALS=$HOME/sandbox-blast-847af7ab431a.json
-gcloud config set account 1008590670571-compute@developer.gserviceaccount.com
-export CLOUDSDK_CORE_PROJECT="ncbi-sandbox-blast"
+#export GOOGLE_APPLICATION_CREDENTIALS=$HOME/sandbox-blast-847af7ab431a.json
+#gcloud config set account 1008590670571-compute@developer.gserviceaccount.com
+#export CLOUDSDK_CORE_PROJECT="ncbi-sandbox-blast"
 
 export PATH="$PATH":/opt/sybase/utils/bin
 mkdir -p "$VASTFS/sra_main"
