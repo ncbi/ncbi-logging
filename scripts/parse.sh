@@ -123,10 +123,10 @@ for LOG_BUCKET in "${buckets[@]}"; do
         head -1 "cl.good.jsonl" | jq -SM .
 
         set +e
-        cat cl.unrecog.jsonl cl.review.jsonl cl.bad.jsonl > \
-            "unrecognized.$YESTERDAY_DASH.${LOG_BUCKET}.jsonl"
-        mv cl.good.jsonl \
-            "recognized.$YESTERDAY_DASH.${LOG_BUCKET}.jsonl"
+            cat cl.unrecog.jsonl cl.review.jsonl cl.bad.jsonl > \
+                "unrecognized.$YESTERDAY_DASH.${LOG_BUCKET}.jsonl"
+            mv cl.good.jsonl \
+                "recognized.$YESTERDAY_DASH.${LOG_BUCKET}.jsonl"
         set -e
 
     else
@@ -154,11 +154,11 @@ for LOG_BUCKET in "${buckets[@]}"; do
         head -1 "$YESTERDAY_DASH.${LOG_BUCKET}.json" | jq -SM .
 
         set +e
-        grep '"accepted":false,' "$YESTERDAY_DASH.${LOG_BUCKET}.json" > \
-            "unrecognized.$YESTERDAY_DASH.${LOG_BUCKET}.jsonl"
-        grep '"accepted":true,' "$YESTERDAY_DASH.${LOG_BUCKET}.json" > \
-            "recognized.$YESTERDAY_DASH.${LOG_BUCKET}.jsonl"
-        rm -f "$YESTERDAY_DASH.${LOG_BUCKET}.json"
+            grep '"accepted":false,' "$YESTERDAY_DASH.${LOG_BUCKET}.json" > \
+                "unrecognized.$YESTERDAY_DASH.${LOG_BUCKET}.jsonl"
+            grep '"accepted":true,' "$YESTERDAY_DASH.${LOG_BUCKET}.json" > \
+                "recognized.$YESTERDAY_DASH.${LOG_BUCKET}.jsonl"
+            rm -f "$YESTERDAY_DASH.${LOG_BUCKET}.json"
         set -e
     fi
     head "$TGZ.err"

@@ -15,9 +15,6 @@ done
 echo "PREVYEARS is $PREVYEARS"
 
 acct_logmon
-#export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
-#export GOOGLE_APPLICATION_CREDENTIALS=$HOME/logmon.json
-#gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
 
 skipload=false
 annual=false # Run after 12/31, should be automatic in daily.sh
@@ -69,24 +66,22 @@ fi
             exit 1
         fi
 
-    # gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
-
         local query=$1
 
         query=$(clean_query "$query")
 
         set +e
-        if !  dry=$(bq query \
-            --dry_run=true \
-            --project_id ncbi-logmon \
-            --use_legacy_sql=false \
-            --batch=true \
-            "$query") 2> "$TMP/err";
-        then
-            echo "Query problem with $query"
-            cat "$TMP/err"
-            exit 0
-        fi
+            if !  dry=$(bq query \
+                --dry_run=true \
+                --project_id ncbi-logmon \
+                --use_legacy_sql=false \
+                --batch=true \
+                "$query") 2> "$TMP/err";
+            then
+                echo "Query problem with $query"
+                cat "$TMP/err"
+                exit 0
+            fi
         set -e
         estimate_cost "$dry"
 
@@ -110,8 +105,6 @@ fi
 
         local dest=$1
         local query=$2
-
-    # gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
 
         bq rm --force=true "$DATASET.$dest" || true
 
@@ -154,8 +147,6 @@ fi
         local dest=$1
         local field=$2
         local query=$3
-
-    # gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
 
         bq rm --force=true "$DATASET.$dest" || true
         query=$(clean_query "$query")
@@ -271,7 +262,6 @@ EOF
 #     echo "Listing $PARSE_BUCKET/logs_gs_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-* ..."
 #    gcloud storage  ls -lR "$PARSE_BUCKET/logs_gs_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-*" | tail
 
-#gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
     bq rm -f "$DATASET.gs_parsed" || true
     echo "Loading gs_parsed..."
     bq load \
@@ -283,7 +273,7 @@ EOF
         gs_schema_only.json
     bq show --schema "$DATASET.gs_parsed"
 
-# gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+
     echo " #### s3_parsed"
     cat << EOF > s3_schema.json
     { "schema": { "fields": [
@@ -335,11 +325,11 @@ EOF
     jq -S -c -e . < s3_schema.json > /dev/null
     jq -S -c .schema.fields < s3_schema.json > s3_schema_only.json
 
-#gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+
 #    echo "Listing $PARSE_BUCKET/logs_s3_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-* ..."
 #    gcloud storage  ls -lR "$PARSE_BUCKET/logs_s3_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-*" | tail
 
-#gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+
     bq rm -f "$DATASET.s3_parsed" || true
 
 
@@ -412,9 +402,9 @@ EOF
         for MONTH in 01 02 03; do
             echo "Loading old (pre-v3) $PARSE_BUCKET/logs_op_${STRIDES_SCOPE}/recognized.2025-${MONTH}*"
 
-#gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+
             gcloud storage  ls -l "$PARSE_BUCKET/logs_op_${STRIDES_SCOPE}/recognized.2025-${MONTH}*"
-#gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+
 
             bq load \
                 --quiet \
@@ -428,29 +418,29 @@ EOF
         done
     fi # CURYEAR=2025
     set +e
-    for bucket in OP-web OP-sweb OP-sweb1 OP-sweb2 OP-web11  OP-web12 OP-web21 OP-web22 OP-web31 OP-web32 OP-web11 OP-web23 OP-srafiles11 OP-srafiles12 OP-srafiles13 OP-srafiles21 OP-srafiles22 OP-srafiles23 OP-srafiles31 OP-srafiles32 OP-srafiles33 OP-srafiles34 OP-srafiles34 OP-srafiles36 OP-ftp33 OP-ftp32 OP-ftp31 OP-ftp23 OP-ftp22 OP-ftp21 OP-ftp13 OP-ftp12 OP-ftp11 OP-ftp OP-ftp11 OP-ftp-12 OP-ftp13 OP-ftp21 OP-ftp22 OP-ftp23 OP-ftp31 OP-ftp-32 OP-ftp-33  ; do
+        for bucket in OP-web OP-sweb OP-sweb1 OP-sweb2 OP-web11  OP-web12 OP-web21 OP-web22 OP-web31 OP-web32 OP-web11 OP-web23 OP-srafiles11 OP-srafiles12 OP-srafiles13 OP-srafiles21 OP-srafiles22 OP-srafiles23 OP-srafiles31 OP-srafiles32 OP-srafiles33 OP-srafiles34 OP-srafiles34 OP-srafiles36 OP-ftp33 OP-ftp32 OP-ftp31 OP-ftp23 OP-ftp22 OP-ftp21 OP-ftp13 OP-ftp12 OP-ftp11 OP-ftp OP-ftp11 OP-ftp-12 OP-ftp13 OP-ftp21 OP-ftp22 OP-ftp23 OP-ftp31 OP-ftp-32 OP-ftp-33  ; do
 
-        #TABLE=${bucket//-/_}
-        echo "Loading new (v3) $PARSE_BUCKET/logs_op_${STRIDES_SCOPE}/v3/recognized.$bucket.$CURYEAR*"
+            #TABLE=${bucket//-/_}
+            echo "Loading new (v3) $PARSE_BUCKET/logs_op_${STRIDES_SCOPE}/v3/recognized.$bucket.$CURYEAR*"
 
-#gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
-        echo "Listing $PARSE_BUCKET/logs_op_${STRIDES_SCOPE}/v3/recognized.$bucket.$CURYEAR* ..."
-        gcloud storage  ls -l "$PARSE_BUCKET/logs_op_${STRIDES_SCOPE}/v3/recognized.$bucket.$CURYEAR*" > "rec.$bucket"
-        head "rec.$bucket"
-        tail "rec.$bucket"
-        rm -f "rec.$bucket"
 
-#gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
-        bq load \
-            --quiet \
-            --max_bad_records 2000000000 \
-            --source_format=NEWLINE_DELIMITED_JSON \
-            "$DATASET.op_parsed" \
-            "$PARSE_BUCKET/logs_op_${STRIDES_SCOPE}/v3/recognized.$bucket.$CURYEAR*" \
-            op_schema_only.json || true
+            echo "Listing $PARSE_BUCKET/logs_op_${STRIDES_SCOPE}/v3/recognized.$bucket.$CURYEAR* ..."
+            gcloud storage  ls -l "$PARSE_BUCKET/logs_op_${STRIDES_SCOPE}/v3/recognized.$bucket.$CURYEAR*" > "rec.$bucket"
+            head "rec.$bucket"
+            tail "rec.$bucket"
+            rm -f "rec.$bucket"
 
-        echo
-    done
+
+            bq load \
+                --quiet \
+                --max_bad_records 2000000000 \
+                --source_format=NEWLINE_DELIMITED_JSON \
+                "$DATASET.op_parsed" \
+                "$PARSE_BUCKET/logs_op_${STRIDES_SCOPE}/v3/recognized.$bucket.$CURYEAR*" \
+                op_schema_only.json || true
+
+            echo
+        done
     set -e
 
     rm -f op_schema.json op_schema_only.json
@@ -594,8 +584,9 @@ bq_query_to_table gs_fixed "$QUERY"
 #parse_datetime('%d.%m.%Y:%H:%M:%S 0', time) as start_ts,
 #[17/May/2019:23:19:24 +0000]
 echo " #### s3_fixed"
-#gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+
 acct_logmon
+
 # LOGMON-1: Remove multiple -heads from agent
 QUERY=$(
     cat <<- ENDOFQUERY

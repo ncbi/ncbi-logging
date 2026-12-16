@@ -96,13 +96,10 @@ for LOG_BUCKET in "${buckets[@]}"; do
 
         acct_datastore
         #export CLOUDSDK_CORE_PROJECT="nih-sra-datastore"
-        #gcloud config set account strides-analytics@nih-sra-datastore.iam.gserviceaccount.com
+
 
         if [ "$PROFILE" = "logmon_private" ]; then
             acct_datastore_protected
-            #export CLOUDSDK_CORE_PROJECT="nih-sra-datastore-protected"
-            #export GOOGLE_APPLICATION_CREDENTIALS=/home/vartanianmh/logmon-nih-sra-datastore.json
-            #gcloud config set account logmon@nih-sra-datastore-protected.iam.gserviceaccount.com
         fi
 
         echo "Profile is $PROFILE, $PROVIDER copying gs://$LOG_BUCKET for $YESTERDAY_UNDER to $MIRROR..."
@@ -246,7 +243,7 @@ for LOG_BUCKET in "${buckets[@]}"; do
     TARSIZE=$(stat -c '%s' "$TGZ")
 #    if [ "$TARSIZE" -ge 50 ]; then
     #export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
-    #gcloud config set account 253716305623-compute@developer.gserviceaccount.com
+
     acct_logmon
 
     echo "Copying $TGZ ($TARSIZE bytes) to $DEST_BUCKET"
