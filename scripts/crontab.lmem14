@@ -13,10 +13,5 @@ MAILTO=""
 # |  |  |  |  |
 # *  *  *  *  * command to be executed
 
-# 16  8 * * * cd $HOME/ncbi-logging/scripts && ./mirror.sh OP  | ts 2>&1 >> $HOME/mirror_op.log
-#  5 11 * * * cd $HOME/ncbi-logging/scripts && ./parse.sh OP  | ts >> $HOME/logs/parse_op.log
-#  5 15 * * * cd $HOME/ncbi-logging/scripts && ./parse_new.sh OP  | ts >> $HOME/logs/parse_new_op.log
-# 32  4 * * * cd $HOME/ncbi-logging/scripts && ./mirror.sh GS | ts 2>&1 >> "$HOME"/logs/mirror_gs."$DATE".log
-#
-06  2 * * * cd $HOME/ncbi-logging/scripts && ./daily.sh | ts 2>&1 >> $HOME/logs/daily.log
+06  2 * * * cd $HOME/ncbi-logging/scripts && ./daily.sh |& ts >> $HOME/logs/daily.log
 0 9,12,15,17 * * 1-5 cd $HOME && ./sdl_check.sh |& ts >> $HOME/sdl_check.log
