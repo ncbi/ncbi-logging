@@ -3,10 +3,6 @@
 # shellcheck source=strides_env.sh
 . ./strides_env.sh
 
-#export GOOGLE_APPLICATION_CREDENTIALS=$HOME/sandbox-blast-847af7ab431a.json
-#gcloud config set account 1008590670571-compute@developer.gserviceaccount.com
-#export CLOUDSDK_CORE_PROJECT="ncbi-sandbox-blast"
-
 export PATH="$PATH":/opt/sybase/utils/bin
 mkdir -p "$VASTFS/sra_main"
 
@@ -16,37 +12,35 @@ echo -e "SELECT [service_name] + '://' + bucket as full_bucket, [service_name] ,
     sqsh-ms-lb -m csv -h -S SRA_BATCH -U anyone -a 1 \
     > "sra_buckets.$DATE.csv"
 
-wc -l sra_buckets."$DATE".csv
+set +e
+    wc -l sra_buckets."$DATE".csv
 
-cut -d, -f 1 sra_buckets."$DATE".csv  > bucket_today
-cut -d, -f 1 sra_buckets."$YESTERDAY".csv > bucket_yesterday
+    cut -d, -f 1 sra_buckets."$DATE".csv  > bucket_today
+    cut -d, -f 1 sra_buckets."$YESTERDAY".csv > bucket_yesterday
 
-if ! diff bucket_today bucket_yesterday; then
-    diff bucket_today bucket_yesterday | mailx -s "Bucket Difference" vartanianmh@ncbi.nlm.nih.gov
-fi
+    if ! diff bucket_today bucket_yesterday; then
+        diff bucket_today bucket_yesterday | mailx -s "Bucket Difference" vartanianmh@ncbi.nlm.nih.gov
+    fi
 
+    rm -f bucket_today bucket_yesterday
+set -e
 
 echo -e "select * from [SRA_Main].[dbo].[SRAFiles] (nolock) order by acc,file_id;\ngo\n" |
-    sqsh-ms-lb -m csv -h -S SRA_BATCH -U anyone -a 1 |
-    zstd -19 -c > "sramain.$DATE.csv.zstd"
+    sqsh-ms-lb -m csv -h -S SRA_BATCH -U anyone -a 1 > "sramain.$DATE.csv"
 
-#echo -e "SELECT acc, min(cast(create_date as Date)) as min_date from [SRA_Main].[dbo].SRAFiles sf (nolock), [SRA_Main].[dbo].SRAFilesAnnotation sfa (nolock) where sf.file_id=sfa.file_id and annot_type='delite' and is_current=1 group by acc order by min_date, acc;\ngo\n" |\
-#    sqsh-ms-lb -m csv -h -S SRA_BATCH -U anyone -a 1 | \
-#    zstd -9 -c > "op_zq_annot3.$DATE.csv.zstd"
-
-echo -e "SELECT acc, min(cast(last_update as Date)) as min_date from [SRA_Main].[dbo].SRAFiles sf (nolock), [SRA_Main].[dbo].SRAFilesAnnotation sfa (nolock) where sf.file_id=sfa.file_id and annot_type='delite' and is_current=1 group by acc order by min_date, acc;\ngo\n" |\
-    sqsh-ms-lb -m csv -h -S SRA_BATCH -U anyone -a 1 | \
-    zstd -9 -c > "op_zq_annot4.$DATE.csv.zstd"
-
-#zstd -d -c "op_zq_annot3.$DATE.csv.zstd" > "op_zq_annot3.csv"
-zstd -d -c "op_zq_annot4.$DATE.csv.zstd" > "op_zq_annot4.csv"
+# op_zq used by bigquery_annual
+echo -e "SELECT acc, min(cast(sf.last_update as Date)) as min_date from [SRA_Main].[dbo].SRAFiles sf (nolock), [SRA_Main].[dbo].SRAFilesAnnotation sfa (nolock) where sf.file_id=sfa.file_id and annot_type='delite' and is_current=1 group by acc order by min_date, acc;\ngo\n" |\
+    sqsh-ms-lb -m csv -h -S SRA_BATCH -U anyone -a 1 > "op_zq_annot4.csv"
 
 ZQCNT=$(wc -l op_zq_annot4.csv | cut -d' ' -f 1)
 
-if [ "$ZQCNT" -lt 44441225 ]; then
+if [ "$ZQCNT" -lt 50171420 ]; then
     echo "$ZQCNT" | mailx -s "Low zq4 count $ZQCNT" vartanianmh@ncbi.nlm.nih.gov
 else
     echo "ZQCNT is $ZQCNT"
 fi
 
-find "$VASTFS"/sra_main/ -type f -mtime +10 -delete
+zstd -19 -f --rm -T ./sramain.*.csv
+
+# Need to keep op_zq around for a while
+find "$VASTFS"/sra_main/ -type f -name 'sramain*' -mtime +10 -delete
