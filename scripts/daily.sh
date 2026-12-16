@@ -10,13 +10,8 @@ echo "    --- Daily Processing for $DATE Beginning ($$) ---"
 set +e
 
 mkdir -p "$HOME"/logs
-find "$HOME/logs" ! -name "*zstd" -mtime +1 -size +1M -exec zstd -f --rm -19 {} \;
-find "$HOME/done" -mtime +60 -delete
-
-#panspace=$(/opt/panfs/bin/pan_df -H /panfs/traces01.be-md.ncbi.nlm.nih.gov/strides-analytics/ | tail -1 | tr -s ' ' | cut -d ' ' -f 5 | tr -d '%')
-#if [ "$panspace" -gt 95 ]; then
-#    /opt/panfs/bin/pan_df -H /panfs/traces01.be-md.ncbi.nlm.nih.gov/strides-analytics/ | mailx -s "panfs low on space" vartanianmh@ncbi.nlm.nih.gov
-#fi
+find "$HOME/logs" ! -name "*zst" -type f -mtime +1 -size +1M -exec zstd -f --rm -19 {} \; &> /dev/null
+find "$HOME/done" -mtime +60 -delete >& /dev/null
 
 vastspace=$(df -H "$VASTFS" | tail -1 | tr -s ' ' | cut -d' ' -f 5 | tr -d '%')
 if [ "$vastspace" -gt 95 ]; then
