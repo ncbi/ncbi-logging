@@ -232,7 +232,7 @@ for LOG_BUCKET in "${buckets[@]}"; do
 
         if [ "$PROVIDER" != "OP" ]; then
             if [ "$unrecwc" -gt 50 ]; then
-                head -5 "unrecognized.$BASE.jsonl" | mailx -s "${HOST} parse_new $PROVIDER unrecognized $unrecwc" vartanianmh@ncbi.nlm.nih.gov
+                head -5 "unrecognized.$BASE.jsonl" | mailx -s "Strides Analytics: ${HOST} parse_new $PROVIDER unrecognized $unrecwc" vartanianmh@ncbi.nlm.nih.gov
             fi
         fi
 

@@ -19,7 +19,7 @@ du -shc "$HOME"/* | sort -hr | head > "$HOME/dus" &
 
 homespace=$( df  "$HOME" | tail  -1 | tr -s ' ' | cut -d ' ' -f 4)
 if [ "$homespace" -lt 5000000 ]; then
-    df -HT "$HOME" | mailx -s "$HOST $HOME low on space" vartanianmh@ncbi.nlm.nih.gov
+    df -HT "$HOME" | mailx -s "Strides Analytics: $HOST $HOME low on space" vartanianmh@ncbi.nlm.nih.gov
 fi
 
 echo "mirror.sh GS"
@@ -61,13 +61,13 @@ if [ "$dom" -eq 2 ] || [ "$dom" -eq 6 ] ; then
 
     sed -re ' :restart ; s/([0-9])([0-9]{3})($|[^0-9])/\1,\2\3/ ; t restart ' \
         < "$HOME"/logs/bigquery_report."$DATE".log | \
-        mailx -s "$HOST BigQuery Report" vartanianmh@ncbi.nlm.nih.gov
+        mailx -s "Strides Analytics: $HOST BigQuery Report" vartanianmh@ncbi.nlm.nih.gov
 fi
 
 DONEFILE="${HOME}/done/daily_${YESTERDAY}.done"
 if [ ! -e "$DONEFILE" ]; then
     echo "No done"
-    mailx -s "$HOST daily not done $YESTERDAY" vartanianmh@ncbi.nlm.nih.gov
+    mailx -s "Strides Analytics: $HOST daily not done $YESTERDAY" vartanianmh@ncbi.nlm.nih.gov
 fi
 DONEFILE="${HOME}/done/daily_${TODAY}.done"
 touch "$DONEFILE"

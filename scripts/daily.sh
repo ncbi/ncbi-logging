@@ -15,12 +15,12 @@ find "$HOME/done" -mtime +60 -delete >& /dev/null
 
 vastspace=$(df -H "$VASTFS" | tail -1 | tr -s ' ' | cut -d' ' -f 5 | tr -d '%')
 if [ "$vastspace" -gt 95 ]; then
-    df -H "$VASTFS" | mailx -s "VAST fs low on space" vartanianmh@ncbi.nlm.nih.gov
+    df -H "$VASTFS" | mailx -s "Strides Analytics: VAST fs low on space" vartanianmh@ncbi.nlm.nih.gov
 fi
 
 homespace=$(df "$HOME" | tail -1 | tr -s ' ' | cut -d ' ' -f 4)
 if [ "$homespace" -lt 500000 ]; then
-    df -HT "$HOME" | mailx -s "$HOME low on space" vartanianmh@ncbi.nlm.nih.gov
+    df -HT "$HOME" | mailx -s "Strides Analytics: $HOME low on space" vartanianmh@ncbi.nlm.nih.gov
 fi
 
 echo "mirror.sh OP"
@@ -96,13 +96,13 @@ if [ "$dom" -eq 2 ] || [ "$dom" -eq 5 ] || [ "$dom" -eq 18 ]; then
     ./bigquery_summary.sh |& ts >> "$HOME"/logs/bigquery_summary."$DATE".log
 
     # cat bigquery_report."$DATE".log | perl -pe 's/\d{1,3}(?=(\d{3})+(?!\d))/$&,/g'
-    mailx -s "BigQuery Report" vartanianmh@ncbi.nlm.nih.gov < "$HOME"/logs/bigquery_report."$DATE".log
+    mailx -s "Strides Analytics: BigQuery Report" vartanianmh@ncbi.nlm.nih.gov < "$HOME"/logs/bigquery_report."$DATE".log
 fi
 
 DONEFILE="${HOME}/done/daily_${YESTERDAY}.done"
 if [ ! -e "$DONEFILE" ]; then
     echo "No done"
-    echo "No done" | mailx -s "$HOST daily not done $YESTERDAY" vartanianmh@ncbi.nlm.nih.gov
+    echo "No done" | mailx -s "Strides Analytics: $HOST daily not done $YESTERDAY" vartanianmh@ncbi.nlm.nih.gov
 fi
 DONEFILE="${HOME}/done/daily_${TODAY}.done"
 touch "$DONEFILE"

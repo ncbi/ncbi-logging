@@ -11,19 +11,15 @@ date
 cd /home/vartanianmh || exit
 
 DATE=$(date "+%Y%m%d") #_%H%M%S
-YESTERDAY_DASH=$(date -d "yesterday" "+%Y-%m-%d")
-export YESTERDAY=${YESTERDAY_DASH//-/}
-export TMP="/tmp/$USER"
-if [ ! -d "$TMP" ]; then
-  mkdir -p "$TMP"
-fi
+#YESTERDAY_DASH=$(date -d "yesterday" "+%Y-%m-%d")
+#YESTERDAY=${YESTERDAY_DASH//-/}
 
-OUTFILE="$TMP/bucket_check.$DATE.out"
+OUTFILE="$HOME/logs/bucket_check.$DATE.out"
 
 "$HOME/ncbi-logging/scripts/bucket_check.py" >"$OUTFILE" 2>>"$HOME/logs/bucket_check.$DATE.log"
 
 if [ -s "$OUTFILE" ]; then
-        mailx -s "Strides Analytics Bucket Check" vartanianmh@ncbi.nlm.nih.gov < "$OUTFILE"
+        mailx -s "Strides Analytics: Bucket Check" vartanianmh@ncbi.nlm.nih.gov < "$OUTFILE"
 fi
 
 exit 0

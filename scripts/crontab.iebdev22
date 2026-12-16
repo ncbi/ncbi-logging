@@ -15,3 +15,4 @@ DATE=$(date "+%Y%m%d") #_%H%M%S
 # *  *  *  *  * command to be executed
 
 55 1 * * * /home/vartanianmh/ncbi-logging/scripts/bucket_check.sh >> /home/vartanianmh/logs/bucket_check.log 2>&1
+55 6 * * * /home/vartanianmh/ncbi-logging/scripts/logfile_errors.sh >> /home/vartanianmh/logs/logfile_errors.log 2>&1

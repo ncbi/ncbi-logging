@@ -19,7 +19,7 @@ set +e
     cut -d, -f 1 sra_buckets."$YESTERDAY".csv > bucket_yesterday
 
     if ! diff bucket_today bucket_yesterday; then
-        diff bucket_today bucket_yesterday | mailx -s "Bucket Difference" vartanianmh@ncbi.nlm.nih.gov
+        diff bucket_today bucket_yesterday | mailx -s "Strides Analytics: Bucket Difference" vartanianmh@ncbi.nlm.nih.gov
     fi
 
     rm -f bucket_today bucket_yesterday
@@ -35,7 +35,7 @@ echo -e "SELECT acc, min(cast(sf.last_update as Date)) as min_date from [SRA_Mai
 ZQCNT=$(wc -l op_zq_annot4.csv | cut -d' ' -f 1)
 
 if [ "$ZQCNT" -lt 50171420 ]; then
-    echo "$ZQCNT" | mailx -s "Low zq4 count $ZQCNT" vartanianmh@ncbi.nlm.nih.gov
+    echo "$ZQCNT" | mailx -s "Strides Analytics: Low zq4 count $ZQCNT" vartanianmh@ncbi.nlm.nih.gov
 else
     echo "ZQCNT is $ZQCNT"
 fi
