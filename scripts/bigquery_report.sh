@@ -8,10 +8,8 @@ if [ "$#" -eq 1 ]; then
     FORMAT=$1
 fi
 
-export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
-gcloud config set account 253716305623-compute@developer.gserviceaccount.com
+acct_logmon
 
-#/opt/panfs/bin/pan_df -H /panfs/traces01.be-md.ncbi.nlm.nih.gov/strides-analytics/
 df -HT "$VASTFS"
 
 #bq -q query \

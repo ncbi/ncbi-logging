@@ -3,8 +3,7 @@
 # shellcheck source=strides_env.sh
 . ./strides_env.sh
 
-export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
-gcloud config set account 253716305623-compute@developer.gserviceaccount.com
+acct_logmon
 
 cat << EOF > summary_schema.json
     { "schema": { "fields": [
