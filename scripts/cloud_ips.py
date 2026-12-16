@@ -100,10 +100,10 @@ uniq_ips = set()
 already = set()
 
 # {"remote_ip":"18.212.9.218","ipint":"315886042"}
-ips = open(UNIQIPS)
-for line in ips:
-    j = json.loads(line)
-    uniq_ips.add(j["remote_ip"])
+with open(UNIQIPS) as ips:
+    for line in ips:
+        j = json.loads(line)
+        uniq_ips.add(j["remote_ip"])
 
 num_uniq_ips = len(uniq_ips)
 print(f"Loaded {num_uniq_ips} uniq_ips", file=sys.stderr)
