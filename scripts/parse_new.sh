@@ -136,16 +136,19 @@ for LOG_BUCKET in "${buckets[@]}"; do
 
     if [ "$STRIDES_SCOPE" = "private" ]; then
         SRC_BUCKET="gs://logmon_logs_private/${PROVIDER_LC}_${STRIDES_SCOPE}/"
-        export GOOGLE_APPLICATION_CREDENTIALS="$HOME/logmon_private.json"
+        acct_datastore_protected
+        #export GOOGLE_APPLICATION_CREDENTIALS="$HOME/logmon_private.json"
     fi
 
     TGZ="$YESTERDAY_DASH.$LOG_BUCKET.tar.gz"
     echo "  Copying $TGZ to $PARSE_DEST"
 
-    export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
-    gcloud config set account 253716305623-compute@developer.gserviceaccount.com
+    acct_logmon
 
-    gsutil -o 'GSUtil:sliced_object_download_threshold=0' cp "${SRC_BUCKET}${TGZ}" . || true
+    #export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
+    #gcloud config set account 253716305623-compute@developer.gserviceaccount.com
+
+    gcloud storage cp "${SRC_BUCKET}${TGZ}" . || true
     if [ ! -e "$TGZ" ]; then
         echo "  ${SRC_BUCKET}${TGZ} not found, skipping"
         continue
@@ -268,23 +271,25 @@ for LOG_BUCKET in "${buckets[@]}"; do
         ls -l
         if [ "$STRIDES_SCOPE" = "public" ]; then
             DEST_BUCKET="gs://logmon_logs_parsed_us"
-            export GOOGLE_APPLICATION_CREDENTIALS=$HOME/logmon.json
-            export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
-            gcloud config set account 253716305623-compute@developer.gserviceaccount.com
+            acct_logmon
+            #export GOOGLE_APPLICATION_CREDENTIALS=$HOME/logmon.json
+            #export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
+            #gcloud config set account 253716305623-compute@developer.gserviceaccount.com
         fi
 
         if [ "$STRIDES_SCOPE" = "private" ]; then
-            export GOOGLE_APPLICATION_CREDENTIALS="$HOME/logmon_private.json"
+            #export GOOGLE_APPLICATION_CREDENTIALS="$HOME/logmon_private.json"
+            acct_datastore_protected
             DEST_BUCKET="gs://logmon_logs_parsed_private"
         fi
 
         echo "  Uploading to $DEST_BUCKET..."
-        gsutil -q cp ./*ecognized."$BASE"* "$DEST_BUCKET/logs_${PROVIDER_LC}_${STRIDES_SCOPE}/v3/"
-        gsutil -q cp ./std*."$BASE"* "$DEST_BUCKET/logs_${PROVIDER_LC}_${STRIDES_SCOPE}/v3/"
-        gsutil -q cp ./stats."$BASE".jsonl "$DEST_BUCKET/logs_${PROVIDER_LC}_${STRIDES_SCOPE}/v3/"
-        gsutil -q cp ./summary."$BASE".jsonl "$DEST_BUCKET/logs_${PROVIDER_LC}_${STRIDES_SCOPE}/v3/"
+        gcloud storage cp ./*ecognized."$BASE"* "$DEST_BUCKET/logs_${PROVIDER_LC}_${STRIDES_SCOPE}/v3/"
+        gcloud storage cp ./std*."$BASE"* "$DEST_BUCKET/logs_${PROVIDER_LC}_${STRIDES_SCOPE}/v3/"
+        gcloud storage cp ./stats."$BASE".jsonl "$DEST_BUCKET/logs_${PROVIDER_LC}_${STRIDES_SCOPE}/v3/"
+        gcloud storage cp ./summary."$BASE".jsonl "$DEST_BUCKET/logs_${PROVIDER_LC}_${STRIDES_SCOPE}/v3/"
 
-        gsutil ls -lh \
+        gcloud storage  ls -l \
             "$DEST_BUCKET/logs_${PROVIDER_LC}_${STRIDES_SCOPE}/v3/*$BASE*" |
             indent
     else

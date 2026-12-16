@@ -94,20 +94,21 @@ for LOG_BUCKET in "${buckets[@]}"; do
         mkdir -p "$MIRROR"
         cd "$MIRROR" || exit
 
-        export CLOUDSDK_CORE_PROJECT="nih-sra-datastore"
-        gcloud config set account strides-analytics@nih-sra-datastore.iam.gserviceaccount.com
+        acct_datastore
+        #export CLOUDSDK_CORE_PROJECT="nih-sra-datastore"
+        #gcloud config set account strides-analytics@nih-sra-datastore.iam.gserviceaccount.com
 
         if [ "$PROFILE" = "logmon_private" ]; then
-            export CLOUDSDK_CORE_PROJECT="nih-sra-datastore-protected"
-            export GOOGLE_APPLICATION_CREDENTIALS=/home/vartanianmh/logmon-nih-sra-datastore.json
-            gcloud config set account logmon@nih-sra-datastore-protected.iam.gserviceaccount.com
+            acct_datastore_protected
+            #export CLOUDSDK_CORE_PROJECT="nih-sra-datastore-protected"
+            #export GOOGLE_APPLICATION_CREDENTIALS=/home/vartanianmh/logmon-nih-sra-datastore.json
+            #gcloud config set account logmon@nih-sra-datastore-protected.iam.gserviceaccount.com
         fi
 
         echo "Profile is $PROFILE, $PROVIDER copying gs://$LOG_BUCKET for $YESTERDAY_UNDER to $MIRROR..."
 
         WILDCARD="*_usage_${YESTERDAY_UNDER}_*v0"
-        gsutil cp "gs://$LOG_BUCKET/*_${YESTERDAY_UNDER}_*" . || true
-        # gsutil -m rsync -x ".*_2019_.*|.*_2020_.*|.*_2021_.*" "gs://$LOG_BUCKET/" .
+        gcloud storage cp "gs://$LOG_BUCKET/*_${YESTERDAY_UNDER}_*" . || true
     fi
 
     if [ "$PROVIDER" = "OP" ]; then
@@ -238,16 +239,18 @@ for LOG_BUCKET in "${buckets[@]}"; do
 
     if [ "$STRIDES_SCOPE" = "private" ]; then
         DEST_BUCKET="gs://logmon_logs_private/${PROVIDER_LC}_${STRIDES_SCOPE}/"
-        export GOOGLE_APPLICATION_CREDENTIALS="$HOME/logmon_private.json"
+        # export GOOGLE_APPLICATION_CREDENTIALS="$HOME/logmon_private.json"
+        acct_datastore_protected
     fi
 
     TARSIZE=$(stat -c '%s' "$TGZ")
 #    if [ "$TARSIZE" -ge 50 ]; then
-    export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
-    gcloud config set account 253716305623-compute@developer.gserviceaccount.com
+    #export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
+    #gcloud config set account 253716305623-compute@developer.gserviceaccount.com
+    acct_logmon
 
     echo "Copying $TGZ ($TARSIZE bytes) to $DEST_BUCKET"
-    gsutil cp "$TGZ" "$DEST_BUCKET"
+    gcloud storage cp "$TGZ" "$DEST_BUCKET"
 #    else
 #        echo "Tarfile is $TARSIZE bytes, not uploading"
 #    fi

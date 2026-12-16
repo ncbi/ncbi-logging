@@ -102,7 +102,7 @@ bq -q query \
     --use_legacy_sql=false \
     "select source, bucket, count(*) as object_delta_cnt, min(lastmodified), max(lastmodified) from strides_analytics.object_delta group by source, bucket order by source, bucket"
 
-gsutil rm -f "gs://logmon_export/object_delta.$DATE.*" || true
+gcloud storage rm -f "gs://logmon_export/object_delta.$DATE.*" || true
 bq extract \
     --destination_format NEWLINE_DELIMITED_JSON \
     --compression GZIP \
@@ -112,7 +112,7 @@ bq extract \
 mkdir -p "$VASTFS/export/object_delta"
 cd "$VASTFS/export/object_delta" || exit
 rm -f object_delta."$DATE".* || true
-gsutil cp -r "gs://logmon_export/object_delta.$DATE.*" .
+gcloud storage cp -r "gs://logmon_export/object_delta.$DATE.*" .
 
 echo " #### object_first_appearance"
 bq rm -f -t strides_analytics.object_first_appearance || true
@@ -134,7 +134,7 @@ bq -q query \
     --use_legacy_sql=false \
     "select source, bucket, count(*) as object_first_count from strides_analytics.object_first_appearance group by source, bucket order by source, bucket"
 
-gsutil rm -f "gs://logmon_export/object_first_appearance.$DATE.*" || true
+gcloud storage rm -f "gs://logmon_export/object_first_appearance.$DATE.*" || true
 bq extract \
     --destination_format NEWLINE_DELIMITED_JSON \
     --compression GZIP \
@@ -144,7 +144,7 @@ bq extract \
 mkdir -p "$VASTFS/export/object_first_appearance"
 cd "$VASTFS/export/object_first_appearance" || exit
 rm -f object_first_appearance."$DATE".* || true
-gsutil cp -r "gs://logmon_export/object_first_appearance.$DATE.*" .
+gcloud storage cp -r "gs://logmon_export/object_first_appearance.$DATE.*" .
 
 echo " #### object_disappear"
 bq rm -f -t strides_analytics.object_disappear || true

@@ -14,9 +14,10 @@ done
 
 echo "PREVYEARS is $PREVYEARS"
 
-export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
-export GOOGLE_APPLICATION_CREDENTIALS=$HOME/logmon.json
-gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+acct_logmon
+#export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
+#export GOOGLE_APPLICATION_CREDENTIALS=$HOME/logmon.json
+#gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
 
 skipload=false
 annual=false # Run after 12/31, should be automatic in daily.sh
@@ -68,7 +69,7 @@ fi
             exit 1
         fi
 
-    gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+    # gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
 
         local query=$1
 
@@ -110,7 +111,7 @@ fi
         local dest=$1
         local query=$2
 
-    gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+    # gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
 
         bq rm --force=true "$DATASET.$dest" || true
 
@@ -154,7 +155,7 @@ fi
         local field=$2
         local query=$3
 
-    gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+    # gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
 
         bq rm --force=true "$DATASET.$dest" || true
         query=$(clean_query "$query")
@@ -206,18 +207,18 @@ ENDOFQUERY
 fi
 
 if [ "$skipload" = false ]; then
-    gsutil du -s -h "$PARSE_BUCKET/logs_gs_$STRIDES_SCOPE/"
-    gsutil du -s -h "$PARSE_BUCKET/logs_op_$STRIDES_SCOPE/"
-    gsutil du -s -h "$PARSE_BUCKET/logs_s3_$STRIDES_SCOPE/"
-    gsutil du -s -h "$MIRROR_BUCKET/gs_$STRIDES_SCOPE"
-    gsutil du -s -h "$MIRROR_BUCKET/op_$STRIDES_SCOPE"
-    gsutil du -s -h "$MIRROR_BUCKET/s3_$STRIDES_SCOPE"
-    gsutil du -s -h gs://logmon_objects
-    gsutil du -s -h gs://logmon_objects/gs
-    gsutil du -s -h gs://logmon_objects/s3
-    gsutil du -s -h gs://logmon_logs_parsed_us
-    gsutil du -s -h gs://logmon_logs
-    gsutil du -s -h gs://logmon_export
+    gcloud storage  du -s -c "$PARSE_BUCKET/logs_gs_$STRIDES_SCOPE/"
+    gcloud storage  du -s -c "$PARSE_BUCKET/logs_op_$STRIDES_SCOPE/"
+    gcloud storage  du -s -c "$PARSE_BUCKET/logs_s3_$STRIDES_SCOPE/"
+    gcloud storage  du -s -c "$MIRROR_BUCKET/gs_$STRIDES_SCOPE"
+    gcloud storage  du -s -c "$MIRROR_BUCKET/op_$STRIDES_SCOPE"
+    gcloud storage  du -s -c "$MIRROR_BUCKET/s3_$STRIDES_SCOPE"
+    gcloud storage  du -s -c gs://logmon_objects
+    gcloud storage  du -s -c gs://logmon_objects/gs
+    gcloud storage  du -s -c gs://logmon_objects/s3
+    gcloud storage  du -s -c gs://logmon_logs_parsed_us
+    gcloud storage  du -s -c gs://logmon_logs
+    gcloud storage  du -s -c gs://logmon_export
 
     # TODO: Partition/cluster large tables for incremental inserts and retrievals
     # TODO: Materialized views that automatically refresh
@@ -268,9 +269,9 @@ EOF
     #bq mk --external_table_definition=gs_schema_only.json $DATASET.gs_parsed
 
 #     echo "Listing $PARSE_BUCKET/logs_gs_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-* ..."
-#    gsutil ls -lR "$PARSE_BUCKET/logs_gs_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-*" | tail
+#    gcloud storage  ls -lR "$PARSE_BUCKET/logs_gs_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-*" | tail
 
-gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+#gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
     bq rm -f "$DATASET.gs_parsed" || true
     echo "Loading gs_parsed..."
     bq load \
@@ -282,7 +283,7 @@ gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> 
         gs_schema_only.json
     bq show --schema "$DATASET.gs_parsed"
 
-gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+# gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
     echo " #### s3_parsed"
     cat << EOF > s3_schema.json
     { "schema": { "fields": [
@@ -334,17 +335,17 @@ EOF
     jq -S -c -e . < s3_schema.json > /dev/null
     jq -S -c .schema.fields < s3_schema.json > s3_schema_only.json
 
-gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+#gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
 #    echo "Listing $PARSE_BUCKET/logs_s3_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-* ..."
-#    gsutil ls -lR "$PARSE_BUCKET/logs_s3_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-*" | tail
+#    gcloud storage  ls -lR "$PARSE_BUCKET/logs_s3_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-*" | tail
 
-gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+#gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
     bq rm -f "$DATASET.s3_parsed" || true
 
 
     for MONTH in 01 02 03 04 05 06 07 08 09 10 11 12; do
         echo "Loading s3_parsed for $CURYEAR-$MONTH..."
-        gsutil ls -l "$PARSE_BUCKET/logs_s3_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-$MONTH-*" | cat -n | tail -5 || true
+        gcloud storage  ls -l "$PARSE_BUCKET/logs_s3_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-$MONTH-*" | cat -n | tail -5 || true
 
         bq load \
             --quiet \
@@ -411,9 +412,9 @@ EOF
         for MONTH in 01 02 03; do
             echo "Loading old (pre-v3) $PARSE_BUCKET/logs_op_${STRIDES_SCOPE}/recognized.2025-${MONTH}*"
 
-gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
-            gsutil ls -l "$PARSE_BUCKET/logs_op_${STRIDES_SCOPE}/recognized.2025-${MONTH}*"
-gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+#gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+            gcloud storage  ls -l "$PARSE_BUCKET/logs_op_${STRIDES_SCOPE}/recognized.2025-${MONTH}*"
+#gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
 
             bq load \
                 --quiet \
@@ -432,14 +433,14 @@ gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> 
         #TABLE=${bucket//-/_}
         echo "Loading new (v3) $PARSE_BUCKET/logs_op_${STRIDES_SCOPE}/v3/recognized.$bucket.$CURYEAR*"
 
-gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+#gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
         echo "Listing $PARSE_BUCKET/logs_op_${STRIDES_SCOPE}/v3/recognized.$bucket.$CURYEAR* ..."
-        gsutil ls -l "$PARSE_BUCKET/logs_op_${STRIDES_SCOPE}/v3/recognized.$bucket.$CURYEAR*" > "rec.$bucket"
+        gcloud storage  ls -l "$PARSE_BUCKET/logs_op_${STRIDES_SCOPE}/v3/recognized.$bucket.$CURYEAR*" > "rec.$bucket"
         head "rec.$bucket"
         tail "rec.$bucket"
         rm -f "rec.$bucket"
 
-gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+#gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
         bq load \
             --quiet \
             --max_bad_records 2000000000 \
@@ -593,7 +594,8 @@ bq_query_to_table gs_fixed "$QUERY"
 #parse_datetime('%d.%m.%Y:%H:%M:%S 0', time) as start_ts,
 #[17/May/2019:23:19:24 +0000]
 echo " #### s3_fixed"
-gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+#gcloud config set account 253716305623-compute@developer.gserviceaccount.com 2> /dev/null
+acct_logmon
 # LOGMON-1: Remove multiple -heads from agent
 QUERY=$(
     cat <<- ENDOFQUERY
@@ -685,7 +687,7 @@ bq_query_to_table op_fixed1 "$QUERY"
 
 # LOGMON-244
 echo "LOGMON-244, load op_zq to determine when OP accession was switched from orig to delite"
-gsutil cp "$VASTFS/sra_main/op_zq_annot4.csv" "gs://logmon_export/uniq_ips/op_zq_annot4.csv"
+gcloud storage  cp "$VASTFS/sra_main/op_zq_annot4.csv" "gs://logmon_export/uniq_ips/op_zq_annot4.csv"
 bq rm --project_id ncbi-logmon -f "$DATASET.op_zq" || true
 bq mk --table "$DATASET.op_zq" "acc:STRING,min_date:DATE"
 bq load --source_format=CSV --skip_leading_rows=1 "$DATASET.op_zq" "gs://logmon_export/uniq_ips/op_zq_annot4.csv"
@@ -1326,21 +1328,21 @@ bq_query_to_table summary_export "$QUERY"
 
 
 echo " ###  export to GS"
-gsutil rm -f "gs://logmon_export/detail/detail.$DATE.*.json.gz" || true
+gcloud storage  rm -f "gs://logmon_export/detail/detail.$DATE.*.json.gz" || true
 #    bq extract \
 #    --destination_format NEWLINE_DELIMITED_JSON \
 #    --compression GZIP \
 #    '$DATASET.detail_export' \
 #    "gs://logmon_export/detail/detail.$DATE.*.json.gz"
 
-gsutil rm -f "gs://logmon_export/summary/summary.$DATE.$STRIDES_SCOPE*.json.gz" || true
+gcloud storage  rm -f "gs://logmon_export/summary/summary.$DATE.$STRIDES_SCOPE*.json.gz" || true
 bq extract \
     --destination_format NEWLINE_DELIMITED_JSON \
     --compression GZIP \
     "$DATASET.summary_export" \
     "gs://logmon_export/summary/summary.$DATE.$STRIDES_SCOPE.*.json.gz"
 
-gsutil rm -f "gs://logmon_export/uniq_ips/uniq_ips.$DATE.$STRIDES_SCOPE.*.json.gz" || true
+gcloud storage  rm -f "gs://logmon_export/uniq_ips/uniq_ips.$DATE.$STRIDES_SCOPE.*.json.gz" || true
 bq extract \
     --destination_format NEWLINE_DELIMITED_JSON \
     --compression NONE \
@@ -1351,17 +1353,17 @@ echo " ###  copy to filesystem"
 #    mkdir -p "$VASTFS/detail"
 #    cd "$VASTFS/detail" || exit
 #    rm -f "$VASTFS"/detail/detail."$DATE".* || true
-#    gsutil cp -r "gs://logmon_export/detail/detail.$DATE.*" "$VASTFS/detail/"
+#    gcloud storage  cp -r "gs://logmon_export/detail/detail.$DATE.*" "$VASTFS/detail/"
 
 #    mkdir -p "$VASTFS/summary"
 #    cd "$VASTFS/summary" || exit
 #    rm -f "$VASTFS"/summary/summary."$DATE".* || true
-#    gsutil cp -r "gs://logmon_export/summary/summary.$DATE.*" "$VASTFS/summary/"
+#    gcloud storage  cp -r "gs://logmon_export/summary/summary.$DATE.*" "$VASTFS/summary/"
 
 mkdir -p "$VASTFS/uniq_ips"
 cd "$VASTFS/uniq_ips" || exit
 rm -f "$VASTFS/uniq_ips/uniq_ips.$DATE.$STRIDES_SCOPE".* || true
-gsutil cp -r "gs://logmon_export/uniq_ips/uniq_ips.$DATE.$STRIDES_SCOPE.*" "$VASTFS/uniq_ips/"
+gcloud storage  cp -r "gs://logmon_export/uniq_ips/uniq_ips.$DATE.$STRIDES_SCOPE.*" "$VASTFS/uniq_ips/"
 
 find "$VASTFS/uniq_ips" -name "*json" -ctime +30 -delete
 
