@@ -32,6 +32,26 @@ export TODAY
 HOST=$(hostname)
 export HOST
 
+function acct_logmon {
+    echo "Setting gcloud to logmon"
+    export CLOUDSDK_CONFIG=$HOME/gcp-logmon/
+    export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
+#    gcloud config set account 253716305623-compute@developer.gserviceaccount.com
+}
+
+function acct_datastore_protected {
+    echo "Setting gcloud to datastore protected"
+    export CLOUDSDK_CONFIG=$HOME/gcp-datastore-protected/
+    export CLOUDSDK_CORE_PROJECT="nih-sra-datastore-protected"
+}
+
+function acct_datastore {
+    echo "Setting gcloud to datastore"
+    export CLOUDSDK_CONFIG=$HOME/gcp-datastore/
+    export CLOUDSDK_CORE_PROJECT="nih-sra-datastore"
+}
+
+
 indent() { sed 's/^/  /'; }
 
 renice +19 -p $$ &> /dev/null
@@ -40,11 +60,12 @@ SQLCACHE="$RAMDISK/${USER}_${DATE}"
 #SQLCACHE="$RAMDISK/${USER}"
 mkdir -p "$SQLCACHE"
 if [ ! -s "$SQLCACHE/buckets.db" ]; then
-    echo "Refreshing sqlite cache"
-    export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
-    gcloud config set account 253716305623-compute@developer.gserviceaccount.com
+    acct_logmon
+#    export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
+    echo "Refreshing sqlite cache $SQLCACHE"
+#    gcloud config set account 253716305623-compute@developer.gserviceaccount.com
 
-    gsutil cp gs://logmon_cfg/buckets.db "$SQLCACHE/buckets.db"
+    gcloud --no-user-output-enabled storage cp gs://logmon_cfg/buckets.db "$SQLCACHE/buckets.db"
 fi
 
 # Usage: results=$(sqlcmd "select foo from bar")
@@ -84,6 +105,8 @@ if [ "$STRIDES_SCOPE" == "private" ]; then
     export PARSE_BUCKET="gs://logmon_logs_parsed_private"
     export PARSE_VER="/v3"
 else
+    acct_logmon
+    # export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
     export DATASET="strides_analytics"
     export MIRROR_BUCKET="gs://logmon_logs"
     export PARSE_BUCKET="gs://logmon_logs_parsed_us"
