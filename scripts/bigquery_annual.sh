@@ -14,8 +14,9 @@ done
 
 echo "PREVYEARS is $PREVYEARS"
 
-export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
-gcloud config set account 253716305623-compute@developer.gserviceaccount.com
+acct_logmon
+#export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
+#gcloud config set account 253716305623-compute@developer.gserviceaccount.com
 
 skipload=false
 annual=false # Run after 12/31, should be automatic in daily.sh
@@ -49,14 +50,14 @@ ENDOFQUERY
 fi
 
 if [ "$skipload" = false ]; then
-    gsutil du -s -h "$PARSE_BUCKET/logs_gs_$STRIDES_SCOPE/"
-    gsutil du -s -h "$PARSE_BUCKET/logs_op_$STRIDES_SCOPE/"
-    gsutil du -s -h "$PARSE_BUCKET/logs_s3_$STRIDES_SCOPE/"
-    gsutil du -s -h "$MIRROR_BUCKET/gs_$STRIDES_SCOPE"
-    gsutil du -s -h "$MIRROR_BUCKET/op_$STRIDES_SCOPE"
-    gsutil du -s -h "$MIRROR_BUCKET/s3_$STRIDES_SCOPE"
-    gsutil du -s -h gs://logmon_objects/gs
-    gsutil du -s -h gs://logmon_objects/s3
+    gcloud storage  du -s -c "$PARSE_BUCKET/logs_gs_$STRIDES_SCOPE/"
+    gcloud storage  du -s -c "$PARSE_BUCKET/logs_op_$STRIDES_SCOPE/"
+    gcloud storage  du -s -c "$PARSE_BUCKET/logs_s3_$STRIDES_SCOPE/"
+    gcloud storage  du -s -c "$MIRROR_BUCKET/gs_$STRIDES_SCOPE"
+    gcloud storage  du -s -c "$MIRROR_BUCKET/op_$STRIDES_SCOPE"
+    gcloud storage  du -s -c "$MIRROR_BUCKET/s3_$STRIDES_SCOPE"
+    gcloud storage  du -s -c gs://logmon_objects/gs
+    gcloud storage  du -s -c gs://logmon_objects/s3
 
     # TODO: Partition/cluster large tables for incremental inserts and retrievals
     # TODO: Materialized views that automatically refresh
@@ -106,7 +107,7 @@ EOF
 
     #bq mk --external_table_definition=gs_schema_only.json $DATASET.gs_parsed
 
-    gsutil ls -lR "$PARSE_BUCKET/logs_gs_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-*" | tail
+    gcloud storage  ls -lR "$PARSE_BUCKET/logs_gs_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-*" | tail
 
     bq rm -f "$DATASET.gs_parsed" || true
     bq load \
@@ -168,7 +169,7 @@ EOF
     jq -S -c -e . < s3_schema.json > /dev/null
     jq -S -c .schema.fields < s3_schema.json > s3_schema_only.json
 
-    gsutil ls -lR "$PARSE_BUCKET/logs_s3_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-*" | tail
+    gcloud storage  ls -lR "$PARSE_BUCKET/logs_s3_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-*" | tail
 
     bq rm -f "$DATASET.s3_parsed" || true
     bq load \
@@ -222,7 +223,7 @@ EOF
     jq -S -c -e . < op_schema.json > /dev/null
     jq -S -c .schema.fields < op_schema.json > op_schema_only.json
 
-    gsutil ls -lR "$PARSE_BUCKET/logs_op_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-*" | tail -90
+    gcloud storage  ls -lR "$PARSE_BUCKET/logs_op_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-*" | tail -90
     echo "Loading  $PARSE_BUCKET/logs_op_${STRIDES_SCOPE}${PARSE_VER}/recognized.$CURYEAR-*"
 
     bq rm -f "$DATASET.op_parsed" || true
@@ -1129,21 +1130,21 @@ echo "$QUERY"
 bq query --use_legacy_sql=false --batch=true "$QUERY"
 
 echo " ###  export to GS"
-gsutil rm -f "gs://logmon_export/detail/detail.$DATE.*.json.gz" || true
+gcloud storage  rm -f "gs://logmon_export/detail/detail.$DATE.*.json.gz" || true
 #    bq extract \
 #    --destination_format NEWLINE_DELIMITED_JSON \
 #    --compression GZIP \
 #    '$DATASET.detail_export' \
 #    "gs://logmon_export/detail/detail.$DATE.*.json.gz"
 
-gsutil rm -f "gs://logmon_export/summary/summary.$DATE.$STRIDES_SCOPE*.json.gz" || true
+gcloud storage  rm -f "gs://logmon_export/summary/summary.$DATE.$STRIDES_SCOPE*.json.gz" || true
 bq extract \
     --destination_format NEWLINE_DELIMITED_JSON \
     --compression GZIP \
     "$DATASET.summary_export" \
     "gs://logmon_export/summary/summary.$DATE.$STRIDES_SCOPE.*.json.gz"
 
-gsutil rm -f "gs://logmon_export/uniq_ips/uniq_ips.$DATE.$STRIDES_SCOPE.*.json.gz" || true
+gcloud storage  rm -f "gs://logmon_export/uniq_ips/uniq_ips.$DATE.$STRIDES_SCOPE.*.json.gz" || true
 bq extract \
     --destination_format NEWLINE_DELIMITED_JSON \
     --compression NONE \
@@ -1154,17 +1155,17 @@ echo " ###  copy to filesystem"
 #    mkdir -p "$VASTFS/detail"
 #    cd "$VASTFS/detail" || exit
 #    rm -f "$VASTFS"/detail/detail."$DATE".* || true
-#    gsutil cp -r "gs://logmon_export/detail/detail.$DATE.*" "$VASTFS/detail/"
+#    gcloud storage  cp -r "gs://logmon_export/detail/detail.$DATE.*" "$VASTFS/detail/"
 
 #    mkdir -p "$VASTFS/summary"
 #    cd "$VASTFS/summary" || exit
 #    rm -f "$VASTFS"/summary/summary."$DATE".* || true
-#    gsutil cp -r "gs://logmon_export/summary/summary.$DATE.*" "$VASTFS/summary/"
+#    gcloud storage  cp -r "gs://logmon_export/summary/summary.$DATE.*" "$VASTFS/summary/"
 
 mkdir -p "$VASTFS/uniq_ips"
 cd "$VASTFS/uniq_ips" || exit
 rm -f "$VASTFS/uniq_ips/uniq_ips.$DATE.$STRIDES_SCOPE".* || true
-gsutil cp -r "gs://logmon_export/uniq_ips/uniq_ips.$DATE.$STRIDES_SCOPE.*" "$VASTFS/uniq_ips/"
+gcloud storage  cp -r "gs://logmon_export/uniq_ips/uniq_ips.$DATE.$STRIDES_SCOPE.*" "$VASTFS/uniq_ips/"
 
 if [ "$STRIDES_SCOPE" == "private" ]; then
     QUERY=$(
