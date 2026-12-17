@@ -8,7 +8,7 @@ mkdir -p "$VASTFS/sra_main"
 
 cd "$VASTFS/sra_main" || exit
 
-echo -e "SELECT [service_name] + '://' + bucket as full_bucket, [service_name] ,[bucket] ,[geo_region] ,[storage_class] ,[status] ,[created] ,[root_url] ,[sra_owned] ,[file_cnt] ,[protected] ,[open_data] ,[restricted] ,[mirrors] FROM [SRA_Main].[dbo].[SRAFilesDomain] (nolock) where service_name in ('s3','gs') and bucket like 'sra-%' order by status desc, storage_class desc, service_name, bucket;\ngo\n" | \
+echo -e "SELECT [service_name] + '://' + bucket as full_bucket, [service_name] ,[bucket] ,[geo_region] ,[storage_class] ,[status] ,[created] ,[root_url] ,[sra_owned] ,[file_cnt] ,[protected] ,[open_data] ,[restricted] ,[mirrors] FROM [SRA_Main].[dbo].[SRAFilesDomain] (nolock) where service_name in ('s3','gs','sra-sos') and bucket like 'sra-%' order by status desc, storage_class desc, service_name, bucket;\ngo\n" | \
     sqsh-ms-lb -m csv -h -S SRA_BATCH -U anyone -a 1 \
     > "sra_buckets.$DATE.csv"
 
@@ -27,6 +27,9 @@ set -e
 
 echo -e "select * from [SRA_Main].[dbo].[SRAFiles] (nolock) order by acc,file_id;\ngo\n" |
     sqsh-ms-lb -m csv -h -S SRA_BATCH -U anyone -a 1 > "sramain.$DATE.csv"
+
+echo -e " SELECT   [service_name] + '://' + bucket AS full_bucket, count(*) FROM     [SRA_Main].[dbo].[SRAFiles] AS sf WITH ( NOLOCK), [SRA_Main].[dbo].[SRAFilesDomain] AS sfd WITH ( NOLOCK), [SRA_Main].[dbo].[SRAFilesLocation] AS sfl WITH ( NOLOCK) WHERE    sf.file_id = sfl.file_id AND sfl.domain_id = sfd.domain_id AND service_name IN ( 's3', 'gs', 'sra-sos') AND bucket LIKE 'sra-%' GROUP BY [service_name] + '://' + bucket ORDER BY full_bucket;\ngo\n" | \
+    sqsh-ms-lb -m csv -h -S SRA_BATCH -U anyone -a 1 > "bucket_count.$DATE.csv"
 
 # op_zq used by bigquery_annual
 echo -e "SELECT acc, min(cast(sf.last_update as Date)) as min_date from [SRA_Main].[dbo].SRAFiles sf (nolock), [SRA_Main].[dbo].SRAFilesAnnotation sfa (nolock) where sf.file_id=sfa.file_id and annot_type='delite' and is_current=1 group by acc order by min_date, acc;\ngo\n" |\
