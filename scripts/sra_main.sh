@@ -28,12 +28,13 @@ set -e
 echo -e "select * from [SRA_Main].[dbo].[SRAFiles] (nolock) order by acc,file_id;\ngo\n" |
     sqsh-ms-lb -m csv -h -S SRA_BATCH -U anyone -a 1 > "sramain.$DATE.csv"
 
-echo -e " SELECT   [service_name] + '://' + bucket AS full_bucket, count(*) FROM     [SRA_Main].[dbo].[SRAFiles] AS sf WITH ( NOLOCK), [SRA_Main].[dbo].[SRAFilesDomain] AS sfd WITH ( NOLOCK), [SRA_Main].[dbo].[SRAFilesLocation] AS sfl WITH ( NOLOCK) WHERE    sf.file_id = sfl.file_id AND sfl.domain_id = sfd.domain_id AND service_name IN ( 's3', 'gs', 'sra-sos') AND bucket LIKE 'sra-%' GROUP BY [service_name] + '://' + bucket ORDER BY full_bucket;\ngo\n" | \
+echo -e " SELECT   [service_name] + '://' + bucket AS full_bucket, count(*) as cnt FROM     [SRA_Main].[dbo].[SRAFiles] AS sf WITH ( NOLOCK), [SRA_Main].[dbo].[SRAFilesDomain] AS sfd WITH ( NOLOCK), [SRA_Main].[dbo].[SRAFilesLocation] AS sfl WITH ( NOLOCK) WHERE    sf.file_id = sfl.file_id AND sfl.domain_id = sfd.domain_id AND service_name IN ( 's3', 'gs', 'sra-sos') AND bucket LIKE 'sra-%' GROUP BY [service_name] + '://' + bucket ORDER BY full_bucket;\ngo\n" | \
     sqsh-ms-lb -m csv -h -S SRA_BATCH -U anyone -a 1 > "bucket_count.$DATE.csv"
 
 # op_zq used by bigquery_annual
 echo -e "SELECT acc, min(cast(sf.last_update as Date)) as min_date from [SRA_Main].[dbo].SRAFiles sf (nolock), [SRA_Main].[dbo].SRAFilesAnnotation sfa (nolock) where sf.file_id=sfa.file_id and annot_type='delite' and is_current=1 group by acc order by min_date, acc;\ngo\n" |\
-    sqsh-ms-lb -m csv -h -S SRA_BATCH -U anyone -a 1 > "op_zq_annot4.csv"
+    sqsh-ms-lb -m csv -h -S SRA_BATCH -U anyone -a 1 |\
+    grep -v "Warning" > "op_zq_annot4.csv"
 
 ZQCNT=$(wc -l op_zq_annot4.csv | cut -d' ' -f 1)
 
@@ -43,7 +44,7 @@ else
     echo "ZQCNT is $ZQCNT"
 fi
 
-zstd -19 -f --rm -T ./sramain.*.csv
+zstd -19 -f --rm -T4 ./sramain.*.csv
 
 # Need to keep op_zq around for a while
-find "$VASTFS"/sra_main/ -type f -name 'sramain*' -mtime +10 -delete
+find "$VASTFS"/sra_main/ -type f -name 'sramain*.zst' -mtime +10 -delete

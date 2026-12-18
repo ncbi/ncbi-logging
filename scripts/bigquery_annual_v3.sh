@@ -680,8 +680,8 @@ bq_query_to_table op_fixed1 "$QUERY"
 echo "LOGMON-244, load op_zq to determine when OP accession was switched from orig to delite"
 gcloud storage  cp "$VASTFS/sra_main/op_zq_annot4.csv" "gs://logmon_export/uniq_ips/op_zq_annot4.csv"
 bq rm --project_id ncbi-logmon -f "$DATASET.op_zq" || true
-bq mk --table "$DATASET.op_zq" "acc:STRING,min_date:DATE"
-bq load --source_format=CSV --skip_leading_rows=1 "$DATASET.op_zq" "gs://logmon_export/uniq_ips/op_zq_annot4.csv"
+bq mk --project_id ncbi-logmon --table "$DATASET.op_zq" "acc:STRING,min_date:DATE"
+bq load --project_id ncbi-logmon --max_bad_records 5 --source_format=CSV --skip_leading_rows=1 "$DATASET.op_zq" "gs://logmon_export/uniq_ips/op_zq_annot4.csv"
 
 
 # WHEN contains_substr(path, '-zq-') THEN bucket || ' (ETL - BQS)'
