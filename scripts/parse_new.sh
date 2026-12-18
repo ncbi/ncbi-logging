@@ -65,7 +65,7 @@ if [ -e "$DONEFILE" ]; then
     echo "$DONEFILE done"
     exit 0
 else
-    touch "$DONEFILE"
+    date >> "$DONEFILE"
 fi
 
 buckets=$(sqlcmd "select distinct log_bucket from buckets where cloud_provider='$PROVIDER' and scope='${STRIDES_SCOPE}' order by log_bucket")
@@ -302,5 +302,7 @@ for LOG_BUCKET in "${buckets[@]}"; do
     echo
 done
 
+echo " Done parse_new" >> "$DONEFILE"
 echo " Done parse_new"
 date
+date >> "$DONEFILE"
