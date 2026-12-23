@@ -54,7 +54,8 @@ function acct_datastore {
 
 indent() { sed 's/^/  /'; }
 
-renice +19 -p $$ &> /dev/null
+# lmem14 too busy to share
+#renice +19 -p $$ &> /dev/null
 
 SQLCACHE="$RAMDISK/${USER}_${DATE}"
 #SQLCACHE="$RAMDISK/${USER}"
