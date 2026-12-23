@@ -19,7 +19,8 @@ for BUCKET in $buckets; do
     else
         echo "Getting objects for $BUCKET, profile $profile"
 
-        "./s3_lister.py" "$BUCKET" "$profile" |
+        "./s3_lister.py" "$BUCKET" "$profile" |& \
+            grep -v NoSuchBucket | \
             gzip -9 -c > \
                 "$VASTFS/s3_prod/objects/$DATE.s3.objects-$BUCKET.gz" &
     fi
