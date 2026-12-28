@@ -3,9 +3,10 @@
 # shellcheck source=/home/vartanianmh/strides/strides_env.sh
 . ./strides_env.sh
 
-#for file in /panfs/pan1.be-md.ncbi.nlm.nih.gov/applog_db_tmp/database/logarchive/ftp.http/local_archive/*/*/*/*/access.log_????????.*.gz;
 for file in \
     /netmnt/vast01/adb/logarchive/ftp.http/local_archive/*/*/*/*/access_log_????????.*.gz \
+    /netmnt/vast01/adb/logarchive/weblog/local_archive/*/*/*/web*/access_*.gz \
+    /netmnt/vast01/adb/logarchive/weblog/local_archive/*/*/*/sweb*/access_*.gz \
     /netmnt/vast01/adb/logarchive/ftp.http/local_archive/*/*/*/srafiles*/access*log_??????*gz ; do
     ls -l "$file"
     outfile=$(echo "$file" | tr -d '/')

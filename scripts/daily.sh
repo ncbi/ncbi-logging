@@ -28,6 +28,8 @@ echo "mirror.sh OP"
 
 echo "s3_lister"
 ./s3_lister.sh |& ts >> "$HOME"/logs/s3_lister."$DATE".log
+
+echo "mirror_obj"
 ./mirror_obj.sh |& ts >> "$HOME"/logs/mirror_obj."$DATE".log
 
 echo "mirror.sh GS"
@@ -47,7 +49,7 @@ rm -f "$VASTFS"/s3_prod/*.err
 find "$VASTFS"/s3_prod -type f -mtime +30 -delete
 
 #echo "mirror.sh Splunk"
-#./mirror.sh Splunk |& ts >> "$HOME"/logs/mirror_splunk."$DATE".log &
+#./mirror.sh Splunk |& ts >> "$HOME"/logs/mirror_splunk."$DATE".log
 
 echo "SRA Main"
 ./sra_main.sh |& ts >> "$HOME"/logs/sra_main."$DATE".log
@@ -64,7 +66,7 @@ echo "parse OP"
 ./parse.sh OP |& ts >> "$HOME"/logs/parse_op."$DATE".log
 ./parse_new.sh OP |& ts >> "$HOME"/logs/parse_new_op."$DATE".log
 
-echo "waiting..."
+echo "waiting for S3 parsers..."
 date
 jobs
 wait

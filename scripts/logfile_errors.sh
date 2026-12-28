@@ -15,7 +15,9 @@ YESTERDAY_DASH=$(date -d "yesterday" "+%Y-%m-%d")
 YESTERDAY=${YESTERDAY_DASH//-/}
 
 OUTFILE="$HOME/logs/logfile_errors.$DATE.out"
-grep -h -i -e Error -e mbiguo -e errno -e "Bad file descriptor" ./*"$YESTERDAY".log | grep -v "event" | \
+grep -h -i -e Error -e mbiguo -e errno -e "Bad file descriptor" ./*"$YESTERDAY".log \
+    | grep -v "event" \
+    | grep -v "matched no objects" \
     cut -d' ' -f4- | sort | uniq -c | sort -rn \
     &> "$OUTFILE"
 

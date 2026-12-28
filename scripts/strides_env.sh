@@ -37,18 +37,27 @@ function acct_logmon {
     export CLOUDSDK_CONFIG=$HOME/gcp-logmon/
     export CLOUDSDK_CORE_PROJECT="ncbi-logmon"
 #    gcloud config set account 253716305623-compute@developer.gserviceaccount.com
+    sleep ".$RANDOM"
+    gcloud config set storage/process_count 1
+    gcloud config set storage/thread_count 1
 }
 
 function acct_datastore_protected {
     echo "Setting gcloud to datastore protected"
     export CLOUDSDK_CONFIG=$HOME/gcp-datastore-protected/
     export CLOUDSDK_CORE_PROJECT="nih-sra-datastore-protected"
+    sleep ".$RANDOM"
+    gcloud config set storage/process_count 1
+    gcloud config set storage/thread_count 1
 }
 
 function acct_datastore {
     echo "Setting gcloud to datastore"
     export CLOUDSDK_CONFIG=$HOME/gcp-datastore/
     export CLOUDSDK_CORE_PROJECT="nih-sra-datastore"
+    sleep ".$RANDOM"
+    gcloud config set storage/process_count 1
+    gcloud config set storage/thread_count 1
 }
 
 
