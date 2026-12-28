@@ -23,6 +23,8 @@ for BUCKET in $buckets; do
             grep -v NoSuchBucket | \
             gzip -9 -c > \
                 "$VASTFS/s3_prod/objects/$DATE.s3.objects-$BUCKET.gz" &
+
+        sleep 1
     fi
 done
 
