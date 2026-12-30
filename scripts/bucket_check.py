@@ -14,11 +14,12 @@ from google.oauth2 import service_account
 
 
 def numsum(storage_client, bucket_name, pattern):
-    bucket = storage_client.bucket(bucket_name)  # , user_project=profile)
+    #    bucket = storage_client.bucket(bucket_name)  # , user_project=profile)
 
-    objects = bucket.list_blobs(
+    objects = storage_client.list_blobs(
+        bucket_name,
         # fields="id,name,size",
-        delimiter="/",
+        #        delimiter="/",
         match_glob=pattern,
     )
 
@@ -32,10 +33,10 @@ def numsum(storage_client, bucket_name, pattern):
         sum += size
         print(f"\t{key=} {name=} {size=:,}", file=sys.stderr)
 
+    print(f"{bucket_name}/{pattern} {num=} {sum=:,}", file=sys.stderr)
     if num == 0:
         print(f"{bucket_name}/{pattern} {num=} {sum=:,}")
-    else:
-        print(f"{bucket_name}/{pattern} {num=} {sum=:,}", file=sys.stderr)
+
     return num, sum
 
 
@@ -112,12 +113,14 @@ def main():
             }
         )
 
+        # gs://logmon_logs_parsed_us/logs_s3_public/v3/recognized.sra-pub-run-1-logs.2026-12-15.000.jsonl.gz
         # gs://logmon_logs_parsed_us/logs_s3_public/v3/recognized.sra-pub-src-1-logs.2026-11-04.009.jsonl.gz
+        # gs://logmon_logs_parsed_us/logs_s3_public/v3/recognized.sra-pub-src-1-logs.2026-11-10.000.jsonl.gz
         checks.append(
             {
                 "project": "logmon",
                 "bucket": "logmon_logs_parsed_us",
-                "pattern": f"logs_s3_public/v3/recognized.sra-*.{previous_day}.*.jsonl.gz",
+                "pattern": f"logs_s3_public/v3/recognized.sra-pub-*.{previous_day}.*.jsonl.gz",
             }
         )
 
@@ -173,7 +176,7 @@ def main():
                 hist[k] = [0] * (NUMDAYS + LAG)
             hist[k][days_ago] = sum
 
-    print(hist, file=sys.stderr)
+    print(f"{json.dumps(hist)}", file=sys.stderr)
 
     for k, v in hist.items():
         mean = int(statistics.mean(v))
