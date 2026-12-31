@@ -2756,9 +2756,10 @@ limit 10;
 
 .width 120 120
 .print "hints"
-.print "gcloud config set account 253716305623-compute@developer.gserviceaccount.com"
-.print "export CLOUDSDK_CORE_PROJECT=ncbi-logmon"
-.print "gsutil cp /tmp/rdns.jsonl gs://logmon_cfg/rdns.jsonl"
+--.print "gcloud config set account 253716305623-compute@developer.gserviceaccount.com"
+--.print "export CLOUDSDK_CORE_PROJECT=ncbi-logmon"
+--.print "gsutil cp /tmp/rdns.jsonl gs://logmon_cfg/rdns.jsonl"
+.print "gcloud storage cp /tmp/rdns.jsonl gs://logmon_cfg/rdns.jsonl"
 .print "bq rm -f strides_analytics.rdns"
 .print "bq load --source_format=NEWLINE_DELIMITED_JSON --autodetect strides_analytics.rdns gs://logmon_cfg/rdns.jsonl"
 
