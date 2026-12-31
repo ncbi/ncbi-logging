@@ -11,7 +11,7 @@ import netaddr
 # 1) update uniq_ips below, private usually later
 UNIQIPS = "/netmnt/vast01/sra/strides_analytics/uniq_ips/uniq_ips"
 # 2) https://www.microsoft.com/en-us/download/details.aspx?id=56519
-SERVICE_TAGS = "https://download.microsoft.com/download/7/1/d/71d86715-5596-4529-9b13-da13a5de5b63/ServiceTags_Public_20260914.json"
+SERVICE_TAGS = "https://download.microsoft.com/download/7/1/d/71d86715-5596-4529-9b13-da13a5de5b63/ServiceTags_Public_20261221.json"
 # 3) ./cloud_ips.py > $VASTFS/cloud_ips.jsonl
 # 4) run rdns.sql
 
@@ -102,7 +102,11 @@ already = set()
 # {"remote_ip":"18.212.9.218","ipint":"315886042"}
 with open(UNIQIPS) as ips:
     for line in ips:
-        j = json.loads(line)
+        try:
+            j = json.loads(line)
+        except Exception as e:
+            print(f"Exception {e} in {line}", file=sys.stderr)
+
         uniq_ips.add(j["remote_ip"])
 
 num_uniq_ips = len(uniq_ips)
