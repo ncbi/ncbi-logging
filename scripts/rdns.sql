@@ -2754,15 +2754,6 @@ group by unknown_sub
 order by count(*) desc
 limit 10;
 
-.width 120 120
-.print "hints"
---.print "gcloud config set account 253716305623-compute@developer.gserviceaccount.com"
---.print "export CLOUDSDK_CORE_PROJECT=ncbi-logmon"
---.print "gsutil cp /tmp/rdns.jsonl gs://logmon_cfg/rdns.jsonl"
-.print "gcloud storage cp /tmp/rdns.jsonl gs://logmon_cfg/rdns.jsonl"
-.print "bq rm -f strides_analytics.rdns"
-.print "bq load --source_format=NEWLINE_DELIMITED_JSON --autodetect strides_analytics.rdns gs://logmon_cfg/rdns.jsonl"
-
 .timer off
 .print "Preparing rdns_jsonl"
 drop table if exists rdns_jsonl;
@@ -2775,6 +2766,16 @@ create table rdns_jsonl as select json(json_object('ip',ip,'domain',domain)) as 
 .mode list
 .output /tmp/rdns.jsonl
 select * from rdns_jsonl;
+
+.output
+--.width 120 120
+.print "hints"
+--.print "gcloud config set account 253716305623-compute@developer.gserviceaccount.com"
+--.print "export CLOUDSDK_CORE_PROJECT=ncbi-logmon"
+--.print "gsutil cp /tmp/rdns.jsonl gs://logmon_cfg/rdns.jsonl"
+.print "gcloud storage cp /tmp/rdns.jsonl gs://logmon_cfg/rdns.jsonl"
+.print "bq rm -f strides_analytics.rdns"
+.print "bq load --source_format=NEWLINE_DELIMITED_JSON --autodetect strides_analytics.rdns gs://logmon_cfg/rdns.jsonl"
 
 --select ip,domain from rdns;
 --select json(json_object('ip',ip,'domain',domain)) from rdns;
