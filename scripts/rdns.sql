@@ -4,38 +4,45 @@
 
 .headers on
 .bail on
-.mode column
-.width 60 60
+.echo off
 
 -- Speed inserts and updates at risk of corruption if system crashes
 -- Since DB is temporary, we don't care
-PRAGMA journal_mode = off;
-PRAGMA synchronous = off;
-PRAGMA locking_mode = exclusive;
-PRAGMA temp_store = memory;
-PRAGMA mmap_size = 100000000000;
+PRAGMA locking_mode = EXCLUSIVE;
+PRAGMA synchronous = OFF;
+PRAGMA journal_mode = MEMORY;
+--PRAGMA temp_store = MEMORY;
+--PRAGMA mmap_size = 100000000000;
+PRAGMA analysis_limit=1000;
 PRAGMA page_size = 32768;
 
 drop table if exists uniq_ips;
-create table uniq_ips (line text);
+create table uniq_ips (line JSON);
 
-.timer on
-.echo on
+.separator "\t"
+
+.print "Loading uniq_ips"
 .import /netmnt/vast01/sra/strides_analytics/uniq_ips/uniq_ips  uniq_ips
 
 select count(*) as uniq_ips_count from uniq_ips;
+select * from uniq_ips limit 3;
 
 drop table if exists rdns;
 create table rdns (ip text, domain text);
-insert into rdns (ip, domain) select cast(json_extract(line, '$.remote_ip') as text), 'Unknown' as domain from uniq_ips;
+.print "Creating rdns"
+.timer once
+insert into rdns (ip, domain) select distinct cast(json_extract(line, '$.remote_ip') as text), 'Unknown' as domain from uniq_ips;
 drop table uniq_ips;
-.schema rdns
 
+select * from rdns limit 3;
 select count(*) as rdns_count_loaded from rdns;
+.print "Indexing rdns"
+.timer once
 create unique index ip_idx on rdns(ip collate nocase);
 
 drop table if exists cloud_ips_json;
 create table cloud_ips_json(line text);
+.print "Loading  cloud_ips.jsonl"
 .import /netmnt/vast01/sra/strides_analytics/cloud_ips.jsonl cloud_ips_json
 
 drop table if exists cloud_ips;
@@ -44,15 +51,18 @@ select json_extract(line, '$.ip') as ip,
        json_extract(line, '$.domain') as domain
     from cloud_ips_json;
 select count(*) as cloud_ips from cloud_ips;
+drop table cloud_ips_json;
+.print "Indexing cloud_ips"
+.timer once
 create unique index cloud_ip_idx on cloud_ips(ip);
 
-PRAGMA analysis_limit=1000;
 ANALYZE;
 
 delete from rdns where ip in (select ip from cloud_ips);
 select count(*) as rdns_count_cloud_ips_deleted from rdns;
 insert into rdns select ip, domain from cloud_ips;
 select count(*) as rdns_count_cloud_ips_inserted from rdns;
+drop table cloud_ips;
 
 --drop table if exists rdns_json;
 --create table rdns_json (line text);
@@ -69,8 +79,7 @@ delete from rdns where length(ip) > 100 or length(domain) > 100;
 select count(*) as rdns_count from rdns;
 --select * from rdns limit 5;
 .timer off
-.echo off
-select 'running updates';
+select 'starting updates', datetime();
 
 UPDATE RDNS
 SET DOMAIN = 'googleusercontent.com (GCP)'
@@ -2508,6 +2517,15 @@ update rdns
 set domain='Correos Telecom (correos.com)'
 where ip like '158.172.%';
 
+update rdns
+set domain='Seedbox (rapidseedbox.com)'
+where ip like '2a10:%' or ip like '2a13:f40%';
+
+update rdns
+set domain='Telekom Malaysia Berhad (tm.com.my)'
+where ip like '2001:e68%';
+
+
 
 UPDATE RDNS
 SET DOMAIN = 'googleusercontent.com (GCP)'
@@ -2715,6 +2733,8 @@ where IP in (
 );
 
 
+select 'finished updates', datetime();
+
 select count(*) as bad_recs from rdns where length(ip) < 7 or length(domain) < 6;
 delete from rdns where length(ip) < 7 or length(domain) < 6;
 
@@ -2741,11 +2761,20 @@ limit 10;
 .print "gsutil cp /tmp/rdns.jsonl gs://logmon_cfg/rdns.jsonl"
 .print "bq rm -f strides_analytics.rdns"
 .print "bq load --source_format=NEWLINE_DELIMITED_JSON --autodetect strides_analytics.rdns gs://logmon_cfg/rdns.jsonl"
-.print "rm -f rdns.db"
+
+.timer off
+.print "Preparing rdns_jsonl"
+drop table if exists rdns_jsonl;
+.timer once
+create table rdns_jsonl as select json(json_object('ip',ip,'domain',domain)) as line from rdns;
+.schema
 
 .print "outputting..."
-.timer on
 .headers off
+.mode list
 .output /tmp/rdns.jsonl
-select json(json_object('ip',ip,'domain',domain)) from rdns;
+select * from rdns_jsonl;
+
+--select ip,domain from rdns;
+--select json(json_object('ip',ip,'domain',domain)) from rdns;
 --select distinct json(json_object('ip',ip,'domain',domain)) from rdns order by ip;
